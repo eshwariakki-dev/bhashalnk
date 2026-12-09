@@ -4,7 +4,7 @@
 
 BhashaLnk is a speech-to-text web app built for mixed-language speech. It transcribes Kannada + English as you talk, colour-codes each word by language, and saves every transcript in a SQL database with a full history dashboard.
 
-🔗 **Live demo:** [ADD-YOUR-RENDER-LINK-HERE](ADD-YOUR-RENDER-LINK-HERE)
+🔗 **Live demo:** [https://bhashalnk.onrender.com](https://bhashalnk.onrender.com)
 
 ![BhashaLnk screenshot](screenshot.png)
 
