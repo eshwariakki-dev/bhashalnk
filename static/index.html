@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BhashaLnk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text: #f1f5f9;
+      --muted: #a8a5cf;
+      --card: rgba(255, 255, 255, .07);
+      --line: rgba(255, 255, 255, .14);
+      --stop: #ef4444;
+      --kn-bg: #fde68a;
+      --kn-text: #78350f;
+      --en-bg: #67e8f9;
+      --en-text: #164e63;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Baloo Tamma 2', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0f0c29, #302b63 60%, #24243e) fixed;
+    }
+
+    main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 3.4rem;
+      line-height: 1.1;
+      font-weight: 800;
+      background: linear-gradient(90deg, #c4b5fd, #f9a8d4);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.1rem;
+    }
+
+    /* Voice strip: a row of bars that rise as you speak */
+    .strip {
+      margin: 1.6rem 0 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: .8rem 1.2rem;
+    }
+
+    #speak {
+      flex: none;
+      border: 0;
+      border-radius: 999px;
+      padding: .7rem 1.6rem;
+      cursor: pointer;
+      background: linear-gradient(90deg, #8b5cf6, #ec4899);
+      color: #fff;
+      font: 700 1.15rem 'Baloo Tamma 2';
+    }
+
+    #speak.live {
+      background: var(--stop);
+    }
+
+    #speak:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+    }
+
+    #bars {
+      flex: 1;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    #bars i {
+      flex: 1;
+      min-width: 2px;
+      height: 4px;
+      background: #c4b5fd;
+      border-radius: 3px;
+      transition: height .06s;
+    }
+
+    #status {
+      flex: none;
+      width: 90px;
+      font-size: .95rem;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    /* Words land as tiles */
+    #tiles {
+      min-height: 150px;
+      padding: 1rem 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      align-content: flex-start;
+    }
+
+    .tile {
+      padding: .1rem .8rem;
+      border-radius: 10px;
+      font-size: 1.5rem;
+    }
+
+    .kn {
+      background: var(--kn-bg);
+      color: var(--kn-text);
+      font-weight: 700;
+    }
+
+    .en {
+      background: var(--en-bg);
+      color: var(--en-text);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 1.2rem;
+    }
+
+    .legend {
+      display: flex;
+      gap: .8rem;
+      font-size: .95rem;
+      align-items: center;
+      color: var(--muted);
+    }
+
+    .legend .tile {
+      font-size: .95rem;
+      padding: 0 .6rem;
+    }
+
+    /* Saved transcripts as a ledger */
+    h2 {
+      margin: 2.5rem 0 .6rem;
+      font-size: 1.7rem;
+    }
+
+    #add {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      padding: .6rem .9rem;
+      font: 500 1.1rem 'Baloo Tamma 2';
+    }
+
+    #add::placeholder {
+      color: var(--muted);
+    }
+
+    #add:focus {
+      outline: 2px solid #c4b5fd;
+    }
+
+    #history {
+      margin-top: .5rem;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
+      gap: 1rem;
+      padding: .9rem 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+
+    @media (max-width:700px) {
+      .row {
+        grid-template-columns: 1fr;
+        gap: .3rem;
+      }
+    }
+
+    .when {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .text {
+      font-size: 1.2rem;
+    }
+
+    .text .kn {
+      background: none;
+      color: #fcd34d;
+    }
+
+    .text .en {
+      background: none;
+      color: #67e8f9;
+    }
+
+    .acts {
+      display: flex;
+      gap: .4rem;
+    }
+
+    button.small {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0 .9rem;
+      font: 600 .9rem 'Baloo Tamma 2';
+      cursor: pointer;
+    }
+
+    button.small.del {
+      color: #fca5a5;
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, .25);
+      color: var(--text);
+      border: 1px solid #c4b5fd;
+      border-radius: 12px;
+      padding: .6rem;
+      font: 500 1.1rem 'Baloo Tamma 2';
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      #bars i {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <h1>BhashaLnk</h1>
+      <p>Speak in Kannada, English, or both. Every word becomes a tile.</p>
+    </header>
+
+    <div class="strip">
+      <button id="speak">ಮಾತಾಡಿ · Speak</button>
+      <div id="bars"></div>
+      <div id="status"></div>
+    </div>
+
+    <div id="tiles"><span class="hint">Say something like “ನಾನು office ಗೆ ಹೋಗ್ತಾ ಇದ್ದೀನಿ”.</span></div>
+    <div class="legend"><span class="tile kn">ಕನ್ನಡ</span> Kannada <span class="tile en">English</span> English</div>
+
+    <h2>Saved transcripts</h2>
+    <input id="add" placeholder="Type a note and press Enter to add it">
+    <div id="history"></div>
+  </main>
+
+  <script>
+    const speakBtn = document.getElementById('speak');
+    const statusEl = document.getElementById('status');
+    const tilesEl = document.getElementById('tiles');
+    const historyEl = document.getElementById('history');
+    const barsEl = document.getElementById('bars');
+
+    // Build the voice bars
+    const BAR_COUNT = 40;
+    for (let i = 0; i < BAR_COUNT; i++) barsEl.appendChild(document.createElement('i'));
+    const levels = new Array(BAR_COUNT).fill(0);
+
+    let socket, audioCtx, stream, processor, analyser, recording = false, liveText = '';
+
+    // A word with Kannada letters is "kn", everything else is "en"
+    const isKannada = (word) => /[\u0C80-\u0CFF]/.test(word);
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+    function tilesHtml(text) {
+      return text.split(/\s+/).filter(Boolean).map(w => `<span class="tile ${isKannada(w) ? 'kn' : 'en'}">${esc(w)}</span>`).join('');
+    }
+    function inlineHtml(text) {
+      return text.split(/(\s+)/).map(w => w.trim() ? `<span class="${isKannada(w) ? 'kn' : 'en'}">${esc(w)}</span>` : w).join('');
+    }
+
+    // Animate the bars from the mic volume
+    function drawBars() {
+      if (!recording) { barsEl.querySelectorAll('i').forEach(b => b.style.height = '4px'); return; }
+      const data = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(data);
+      let peak = 0;
+      data.forEach(v => { peak = Math.max(peak, Math.abs(v - 128)); });
+      levels.push(peak / 128); levels.shift();
+      barsEl.querySelectorAll('i').forEach((b, i) => b.style.height = 4 + Math.min(levels[i] * 180, 52) + 'px');
+      requestAnimationFrame(drawBars);
+    }
+
+    // Show new words one by one, so the text flows like typing
+    let queue = [], timer = null;
+    function showWords(text) {
+      queue.push(...text.split(/\s+/).filter(Boolean));
+      if (timer) return;
+      timer = setInterval(() => {
+        if (!queue.length) { clearInterval(timer); timer = null; return; }
+        liveText += queue.shift() + ' ';
+        tilesEl.innerHTML = tilesHtml(liveText);
+      }, 130);
+    }
+
+    // ---------- Recording ----------
+    speakBtn.onclick = () => (recording ? stopRecording() : startRecording());
+
+    async function startRecording() {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+      socket.onmessage = onServerMessage;
+
+      audioCtx = new AudioContext({ sampleRate: 16000 });          // Gemini wants 16 kHz audio
+      const mic = audioCtx.createMediaStreamSource(stream);
+      analyser = audioCtx.createAnalyser();
+      processor = audioCtx.createScriptProcessor(4096, 1, 1);
+      processor.onaudioprocess = (e) => {
+        const samples = e.inputBuffer.getChannelData(0);
+        const pcm = new Int16Array(samples.length);                 // decimals -> 16-bit numbers
+        for (let i = 0; i < samples.length; i++) pcm[i] = Math.max(-1, Math.min(1, samples[i])) * 32767;
+        if (socket.readyState === WebSocket.OPEN) socket.send(pcm.buffer);
+      };
+      mic.connect(analyser);
+      mic.connect(processor);
+      processor.connect(audioCtx.destination);
+
+      liveText = '';
+      queue = [];
+      tilesEl.innerHTML = '';
+      recording = true;
+      speakBtn.classList.add('live');
+      speakBtn.textContent = 'ನಿಲ್ಲಿಸಿ · Stop';
+      statusEl.textContent = 'Listening…';
+      drawBars();
+    }
+
+    function stopRecording() {
+      recording = false;
+      processor.disconnect();
+      audioCtx.close();
+      stream.getTracks().forEach(t => t.stop());
+      socket.send('stop');
+      speakBtn.classList.remove('live');
+      speakBtn.textContent = 'ಮಾತಾಡಿ · Speak';
+      statusEl.textContent = 'Saving…';
+    }
+
+    function onServerMessage(event) {
+      const data = JSON.parse(event.data);
+      if (data.text) showWords(data.text);
+      if (data.error) statusEl.textContent = 'Error';
+      if (data.error) tilesEl.innerHTML = '<span class="hint">' + esc(data.error) + '</span>';
+      if (data.saved) { statusEl.textContent = 'Saved'; loadHistory(); socket.close(); }
+    }
+
+    // ---------- CRUD ----------
+    async function api(url, method, body) {
+      const res = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+      return res.json();
+    }
+
+    async function loadHistory() {
+      const items = await api('/api/transcripts', 'GET');
+      historyEl.innerHTML = items.length ? '' : '<div class="row"><span></span><span class="text">Nothing saved yet. Press Speak and say something.</span></div>';
+      items.forEach(item => historyEl.appendChild(makeRow(item)));
+    }
+
+    function makeRow(item) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = `<div class="when">${new Date(item.created_at).toLocaleString()}</div>
+    <div class="text">${inlineHtml(item.text)}</div>
+    <div class="acts"><button class="small edit">Edit</button><button class="small del">Delete</button></div>`;
+
+      row.querySelector('.del').onclick = async () => { await api('/api/transcripts/' + item.id, 'DELETE'); loadHistory(); };
+
+      row.querySelector('.edit').onclick = () => {
+        row.innerHTML = `<div class="when">Editing</div><textarea rows="3"></textarea><div class="acts"><button class="small save">Save changes</button></div>`;
+        const box = row.querySelector('textarea');
+        box.value = item.text;
+        row.querySelector('.save').onclick = async () => {
+          await api('/api/transcripts/' + item.id, 'PUT', { text: box.value });
+          loadHistory();
+        };
+      };
+      return row;
+    }
+
+    document.getElementById('add').onkeydown = async (e) => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        await api('/api/transcripts', 'POST', { text: e.target.value });
+        e.target.value = '';
+        loadHistory();
+      }
+    };
+
+    loadHistory();
+  </script>
+</body>
+
+</html>
